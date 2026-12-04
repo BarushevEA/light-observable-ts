@@ -16,6 +16,7 @@ test/
 
 # Benchmarks
 benchmarks/
+/examples/
 
 # Build and test config
 .mocharc.json
