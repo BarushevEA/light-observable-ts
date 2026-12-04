@@ -261,7 +261,7 @@ workers$.of([
 
 See the [advanced usage example](#advanced-usage-example) for reusable validation rules and a separate branch that filters by hair color.
 
-Run the [worker routing example](./examples/worker-routing.ts) from the repository root after installing dependencies:
+Run the [full worker routing example](./examples/worker-routing.ts) from the repository root after installing dependencies:
 
 ```sh
 npx ts-node examples/worker-routing.ts
