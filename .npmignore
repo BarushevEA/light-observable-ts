@@ -38,3 +38,6 @@ repo/evg_observable.old.js
 *.log
 *.tgz
 node_modules/
+
+# Local AI demo comparisons
+/ai_compare_demo/

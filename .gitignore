@@ -73,3 +73,6 @@ electron/package-lock.json
 
 # Task planning (temporary files)
 tmp/
+
+# Local AI demo comparisons
+/ai_compare_demo/
