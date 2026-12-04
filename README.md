@@ -17,6 +17,7 @@ EVG Observable - is a light library for simple use.
     - [Browser](#browser)
 - [Usage](#usage)
     - [Observable simple usage](#observable-simple-usage)
+    - [Route events to multiple observables](#route-events-to-multiple-observables)
     - [Browser simple usage](#browser-simple-usage)
     - [Observable pipe usage](#observable-pipe-usage)
         - [pipe().once()](#pipeonce)
@@ -224,6 +225,41 @@ observable$.destroy(); // all subscribers have automatically unsubscribed
 
 // also if observable$ needs to be used further, but subscribers are not needed, you can use the observable$.unsubscribeAll() method
 ```
+
+### Route events to multiple observables
+
+The source filters workers by age and forwards each match to both destination observables. Each destination uses an inbound filter to decide which workers its listeners receive.
+
+```ts
+import {Observable} from "evg_observable";
+
+type Worker = {name: string; age: number; gender: "man" | "woman"};
+
+const workers$ = new Observable<Worker>();
+const men$ = new Observable<Worker>();
+const women$ = new Observable<Worker>();
+
+men$.addFilter().and(worker => worker.gender === "man");
+women$.addFilter().and(worker => worker.gender === "woman");
+
+men$.subscribe(worker => console.log("Men:", worker.name));
+women$.subscribe(worker => console.log("Women:", worker.name));
+
+workers$.pipe()
+    .and(worker => worker.age >= 18 && worker.age < 60)
+    .subscribe([men$, women$]);
+
+workers$.of([
+    {name: "Alex", age: 35, gender: "man"},
+    {name: "Alice", age: 30, gender: "woman"},
+    {name: "Emily", age: 17, gender: "woman"},
+]);
+
+// Men: Alex
+// Women: Alice
+```
+
+See the [advanced usage example](#advanced-usage-example) for reusable validation rules and a separate branch that filters by hair color.
 
 ### Browser simple usage
 
