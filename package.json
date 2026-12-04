@@ -36,6 +36,10 @@
     "benchmark:patterns-clean": "ts-node benchmarks/benchmark-patterns-clean.ts",
     "benchmark:patterns-final": "ts-node benchmarks/benchmark-patterns-fixed.ts",
     "benchmark:patterns-vs-competitors": "ts-node benchmarks/benchmark-patterns-vs-competitors.ts",
+    "benchmark:kefir": "ts-node benchmarks/benchmark-kefir.ts",
+    "benchmark:kefir:long": "ts-node benchmarks/benchmark-kefir-long.ts",
+    "benchmark:most": "ts-node benchmarks/benchmark-most.ts",
+    "benchmark:xstream": "ts-node benchmarks/benchmark-xstream.ts",
     "bundle": "esbuild src/browser-entry.ts --bundle --minify --format=iife --outfile=repo/evg_observable.js",
     "bundle:watch": "esbuild src/browser-entry.ts --bundle --minify --format=iife --outfile=repo/evg_observable.js --watch"
   },
@@ -53,16 +57,20 @@
     "@testdeck/mocha": "^0.3.3",
     "@types/benchmark": "^2.1.5",
     "@types/chai": "^4.3.4",
+    "@types/kefir": "^3.8.11",
     "benchmark": "^2.1.4",
     "chai": "^4.3.7",
     "esbuild": "^0.27.4",
+    "kefir": "^3.8.8",
     "microtime": "^3.1.1",
     "mocha": "^11.7.5",
+    "most": "^1.9.0",
     "nyc": "^17.1.0",
     "observable-fns": "^0.6.1",
     "rxjs": "^7.8.2",
     "ts-node": "^10.9.1",
-    "typescript": "^5.4.5"
+    "typescript": "^5.4.5",
+    "xstream": "^11.14.0"
   },
   "keywords": [
     "observable",
