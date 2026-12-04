@@ -1,6 +1,8 @@
 import {ICollector, ISubscriptionLike} from "./Types";
 import {deleteFromArray} from "./FunctionLibs";
 
+type Unsubscribable = Pick<ISubscriptionLike, "unsubscribe">;
+
 /**
  * The Collector class is responsible for managing a collection of resources or subscription-like objects
  * that need to be cleaned up or unsubscribed from, ensuring proper resource management.
@@ -11,7 +13,7 @@ import {deleteFromArray} from "./FunctionLibs";
  * when it's no longer needed.
  */
 export class Collector implements ICollector {
-    protected arr: ISubscriptionLike[] = [];
+    protected arr: Unsubscribable[] = [];
     private killed = false;
 
     /**
@@ -19,20 +21,20 @@ export class Collector implements ICollector {
      * Ensures the subscriptions are saved for future management if the object
      * is not in a "killed" state.
      *
-     * @param {ISubscriptionLike[]} subscriptionLikeList - The subscription-like objects to be collected.
+     * @param {Unsubscribable[]} subscriptionLikeList - The subscription-like objects to be collected.
      * @return {void} This method does not return a value.
      */
-    collect(...subscriptionLikeList: ISubscriptionLike[]): void {
+    collect(...subscriptionLikeList: Unsubscribable[]): void {
         if (!this.killed) this.arr.push(...subscriptionLikeList);
     }
 
     /**
      * Unsubscribes a given subscription and removes it from the internal array.
      *
-     * @param {ISubscriptionLike | undefined} subscriptionLike - The subscription to unsubscribe and remove. If undefined, no action is taken.
+     * @param {Unsubscribable | undefined} subscriptionLike - The subscription to unsubscribe and remove. If undefined, no action is taken.
      * @return {void} This method does not return a value.
      */
-    unsubscribe(subscriptionLike: ISubscriptionLike | undefined): void {
+    unsubscribe(subscriptionLike: Unsubscribable | undefined): void {
         if (this.killed) return;
         subscriptionLike?.unsubscribe();
         deleteFromArray(this.arr, subscriptionLike);

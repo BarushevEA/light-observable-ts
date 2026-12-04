@@ -1,7 +1,7 @@
 import {suite, test} from '@testdeck/mocha';
 import * as _chai from 'chai';
 import {expect} from 'chai';
-import {IOrder, IOrderedSubscriptionLike, IPause} from "../src/Libraries/Observables/Types";
+import {IOrder, IOrderedSubscriptionLike} from "../src/Libraries/Observables/Types";
 import {OrderedObservable} from "../src/Libraries/Observables";
 import {Observable} from "../src/Libraries/Observables";
 
@@ -365,8 +365,8 @@ class OrderedObservableUnitTest {
         const subscribeObject = this.ORDERED_OBSERVABLE$.subscribe(listener, errorHandler);
         expect(this.ORDERED_OBSERVABLE$.size()).to.be.equal(1);
         for (; counter < 10; counter++) {
-            (counter === 4) && (<IPause><any>subscribeObject).pause();
-            (counter === 8) && (<IPause><any>subscribeObject).resume();
+            (counter === 4) && subscribeObject.pause();
+            (counter === 8) && subscribeObject.resume();
             this.ORDERED_OBSERVABLE$.next(str[counter]);
         }
         expect(this.ORDERED_OBSERVABLE$.size()).to.be.equal(1);

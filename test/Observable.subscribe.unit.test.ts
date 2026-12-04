@@ -195,8 +195,8 @@ class ObservableSubscribeTest {
         const subscribeObject = this.OBSERVABLE$.subscribe(listener, errorHandler);
         expect(this.OBSERVABLE$.size()).to.be.equal(1);
         for (; counter < 10; counter++) {
-            (counter === 4) && (subscribeObject as any).pause();
-            (counter === 8) && (subscribeObject as any).resume();
+            (counter === 4) && subscribeObject.pause();
+            (counter === 8) && subscribeObject.resume();
             this.OBSERVABLE$.next(str[counter]);
         }
         expect(this.OBSERVABLE$.size()).to.be.equal(1);
@@ -365,12 +365,12 @@ class ObservableSubscribeTest {
         observable.next(1);
         expect(received).to.be.eql([1]);
 
-        (<any>sub).pause();
+        sub.pause();
         observable.next(2);
         observable.next(3);
         expect(received).to.be.eql([1]); // didn't receive 2, 3
 
-        (<any>sub).resume();
+        sub.resume();
         observable.next(4);
         expect(received).to.be.eql([1, 4]);
     }

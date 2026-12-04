@@ -1096,7 +1096,7 @@ observable$.next(-1);  // Listener 1 throws, listener 2 still receives
 | `.unsubscribeAll()`        | void                  | unsubscribe all listeners from the current observable                            |
 | `.next(value)`             | void                  | emit data to listeners                                                           |
 | `.of(value[])`         | void                  | pass data to listeners in parts of the array                                     |
-| `.getValue()`              | value                 | will return the last value sent, or the value that was set during initialization |
+| `.getValue()`              | value                 | Returns the last accepted value, the initial value before any accepted emission, or `undefined` after destruction. |
 | `.size()`                  | number                | will return the current number of subscribers                                    |
 | `.disable()`               | void                  | disable emission                                                                 |
 | `.enable()`                | void                  | enable emission                                                                  |
@@ -1104,6 +1104,8 @@ observable$.next(-1);  // Listener 1 throws, listener 2 still receives
 | `.destroy()`               | void                  | unsubscribe all listeners from the current observable and destroy it             |
 | `.isDestroyed`             | boolean               | read-only field that shows the kill state of the observer                        |
 | `.pipe()`                  | pipe condition object | returns an object with which you can customize the subscriber's behavior         |
+
+`next(value)` updates the value returned by `getValue()` when the observable is enabled, has at least one subscription, and the value passes all inbound filters. The update happens before subscriber pipes run, so a pipe can still drop the value or a paused subscription can skip delivery.
 
 ### Observable`.pipe()`
 
@@ -1151,6 +1153,8 @@ _*condition_ - this is a function that should return a value that will affect th
 | method           | will return | description                          |
 |:-----------------|:------------|:-------------------------------------|
 | `.unsubscribe()` | void        | unsubscribe listener from observable |
+| `.pause()`       | void        | skip new values while the subscription is paused |
+| `.resume()`      | void        | resume delivery of new values |
 
 ### Ordered observable
 

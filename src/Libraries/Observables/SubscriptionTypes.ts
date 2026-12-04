@@ -4,6 +4,7 @@ import {
     IErrorCallback,
     IListener,
     IOrder,
+    IPause,
     ISetObservableValue,
     ISubscribeCounter,
     ISubscribeGroup,
@@ -12,10 +13,9 @@ import type {IFilterSetup} from "./FilterTypes";
 import type {ISetup, IOrderedSetup} from "./PipeTypes";
 
 /**
- * Represents a subscription-like object which provides a mechanism to release resources or
- * cancelable operations when they are no longer needed.
+ * Represents a subscription that can be paused, resumed, or unsubscribed.
  */
-export type ISubscriptionLike = {
+export type ISubscriptionLike = IPause & {
     unsubscribe(): void;
 };
 
@@ -24,7 +24,7 @@ export type ISubscriptionLike = {
  * Used as the return type for the `.group()` type finalizer.
  *
  * @template T The type of the data emitted to listeners.
- * @extends ISubscriptionLike Inherits unsubscribe() method.
+ * @extends ISubscriptionLike Inherits pause(), resume(), and unsubscribe().
  */
 export type IGroupSubscription<T> = ISubscriptionLike & {
     add(listener: IListener<T> | IListener<T>[], errorHandler?: IErrorCallback | IErrorCallback[]): IGroupSubscription<T>;
@@ -125,7 +125,7 @@ export type ICollector =
     IDestroy &
     ISubscribeCounter &
     {
-        collect(...subscriptionLikeList: ISubscriptionLike[]): void;
-        unsubscribe(subscriptionLike: ISubscriptionLike): void;
+        collect(...subscriptionLikeList: Pick<ISubscriptionLike, "unsubscribe">[]): void;
+        unsubscribe(subscriptionLike: Pick<ISubscriptionLike, "unsubscribe">): void;
         unsubscribeAll(): void;
     };

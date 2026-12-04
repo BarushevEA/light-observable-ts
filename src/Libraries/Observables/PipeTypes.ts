@@ -1,5 +1,5 @@
 import {PipeSwitchCase} from "./Pipe";
-import {ICallback, IPause, IOrder, ISend} from "./CoreTypes";
+import {ICallback, IOrder, ISend} from "./CoreTypes";
 import {
     ISubscribe,
     IOrderedSubscribe,
@@ -250,7 +250,6 @@ export type IOrderedSetup<T> =
  */
 export type ISubscribeObject<T> =
     ISubscriptionLike &
-    IPause &
     IOrder &
     ISend<T> &
     ISetup<T>;
