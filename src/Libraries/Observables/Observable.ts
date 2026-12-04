@@ -38,7 +38,7 @@ export class Observable<T> implements IObserver<T>, IStream<T>, IAddFilter<T> {
     protected subs: ISubscribeObject<T>[] = [];
     protected enabled: boolean = true;
     protected killed = false;
-    protected process = false;
+    protected process: number = 0;
     protected trash: ISubscriptionLike[] = [];
     protected filters = new FilterCollection<T>();
     protected _value: T | null;
@@ -98,23 +98,25 @@ export class Observable<T> implements IObserver<T>, IStream<T>, IAddFilter<T> {
         if (this.killed || !this.enabled || !this.subs.length) return;
         if (!!this.filters.chain.length && !this.filters.processChain(value).isOK) return;
 
-        this.process = true;
         this._value = value;
 
-        const subs = this.subs;
-        const len = subs.length;
-        for (let i = 0; i < len; i++) subs[i].send(value);
+        try {
+            this.process++;
+            const subs = this.subs;
+            const len = subs.length;
+            for (let i = 0; i < len; i++) subs[i].send(value);
+        } finally {
+            this.process--;
 
-        this.process = false;
-
-        if (this.killed) {
-            this.clearDebounceTimers();
-            this._value = null;
-            this.subs.length = 0;
-            return;
+            if (this.killed && this.process === 0) {
+                this.clearDebounceTimers();
+                this._value = null;
+                this.subs.length = 0;
+                this.trash.length = 0;
+            } else {
+                this.trash.length && this.clearTrash();
+            }
         }
-
-        this.trash.length && this.clearTrash();
     }
 
     /**
@@ -155,6 +157,7 @@ export class Observable<T> implements IObserver<T>, IStream<T>, IAddFilter<T> {
      * @return {void} No return value.
      */
     private clearTrash(): void {
+        if (this.process > 0) return;
         const length = this.trash.length;
 
         for (let i = 0; i < length; i++) this.unSubscribe(this.trash[i]);
@@ -171,7 +174,7 @@ export class Observable<T> implements IObserver<T>, IStream<T>, IAddFilter<T> {
      */
     public unSubscribe(listener: ISubscriptionLike): void {
         if (this.killed) return;
-        if (this.process && listener) {
+        if ((this.process > 0) && listener) {
             this.trash.push(listener);
             return;
         }
@@ -181,7 +184,7 @@ export class Observable<T> implements IObserver<T>, IStream<T>, IAddFilter<T> {
     /**
      * Cleans up resources and terminates any ongoing processes or subscriptions associated with the instance.
      *
-     * Sets the internal state to indicate it has been destroyed. If called during emission (process === true),
+     * Sets the internal state to indicate it has been destroyed. If called during emission (process > 0),
      * physical cleanup is deferred until the current next() completes — all subscribers receive the current value,
      * then resources are freed synchronously.
      *
@@ -191,11 +194,12 @@ export class Observable<T> implements IObserver<T>, IStream<T>, IAddFilter<T> {
         if (this.killed) return;
         this.killed = true;
 
-        if (!this.process) {
+        if (this.process === 0) {
             this.clearDebounceTimers();
             this._value = null;
             this.subs.length = 0;
         }
+
     }
 
     /**
@@ -207,7 +211,7 @@ export class Observable<T> implements IObserver<T>, IStream<T>, IAddFilter<T> {
      */
     public unsubscribeAll(): void {
         if (this.killed) return;
-        if (this.process) {
+        if (this.process > 0) {
             // Defer removal until next() completes
             this.clearDebounceTimers();
             const subs = this.subs;
