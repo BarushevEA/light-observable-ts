@@ -32,11 +32,11 @@ EVG Observable - is a light library for simple use.
         - [pipe().scan()](#pipescankfn-seed)
         - [pipe().toJson()](#pipetojson)
         - [pipe().fromJson()](#pipefromjsonk)
-        - [pipe().in()](#pipeink-v)
         - [pipe().group()](#pipegroup)
     - [Ordered observable](#ordered-observable)
     - [Collector](#collector)
     - [Advanced Usage Example](#advanced-usage-example)
+    - [Observable.in()](#observablein)
 - [Methods](#methods)
     - [Observable](#observable)
     - [Observable.pipe()](#observablepipe)
@@ -979,9 +979,9 @@ if it passes the condition, is then transformed into its length via a map invoca
 down to lengths that are greater than 4. The lengths that pass this condition are thus doubled and the resulting
 observable is set to be a once-off observable to which a listener is subscribed.
 
-### observable.in&lt;K, V&gt;()
+### Observable.in()
 
-The `in()` method iterates over object properties, emitting each key-value pair as a `[key, value]` tuple. Mirrors `for...in` semantics. This is useful for processing object data streams.
+The `in()` method emits a `[key, value]` tuple for each own enumerable string-keyed property. Inherited properties and symbol keys are skipped. Each tuple is passed to `next()` on the existing observable.
 
 Usage Example:
 
@@ -1095,7 +1095,8 @@ observable$.next(-1);  // Listener 1 throws, listener 2 still receives
 | `.unSubscribe(subscriber)` | void                  | unsubscribe listener from observable                                             |
 | `.unsubscribeAll()`        | void                  | unsubscribe all listeners from the current observable                            |
 | `.next(value)`             | void                  | emit data to listeners                                                           |
-| `.of(value[])`         | void                  | pass data to listeners in parts of the array                                     |
+| `.of(values: T[])`         | void                  | Passes each array element to `next()` on the existing observable, in array order. |
+| `.in(obj)`                | void                  | Passes each own enumerable string-keyed property to `next()` as a `[key, value]` tuple. |
 | `.getValue()`              | value                 | Returns the last accepted value, the initial value before any accepted emission, or `undefined` after destruction. |
 | `.size()`                  | number                | will return the current number of subscribers                                    |
 | `.disable()`               | void                  | disable emission                                                                 |
@@ -1128,8 +1129,6 @@ observable$.next(-1);  // Listener 1 throws, listener 2 still receives
 | `.scan<K>(fn, seed)`                | pipe object with new type K            | Accumulator — each value passes through reducer `fn(acc, val) => newAcc`, emits accumulated result. Like `Array.reduce()` for streams.                                                                                  |
 | `.toJson()`                       | pipe object                            | Converts the observers data into a JSON string.                                                                                                                                                                         |
 | `.fromJson<K>()`                  | pipe object                            | Converts a JSON string into an object of type K.                                                                                                                                                                        |
-| `.of<K, V>(transform?: ICallback<K>)`| pipe object                            | Iterates over array elements. For each element, emits it to subscribers. Optional transform function processes each element before emission.                                                                             |
-| `.in<K, V>(transform?: ICallback<V>)`| pipe object                            | Iterates over object key-value pairs. For each key, emits the value to subscribers. Optional transform function processes each value before emission.                                                                   |
 | `.group()`                           | IGroupSubscription                     | Creates a group subscription for multi-listener optimization. Pipe chain executes once, result is shared with all listeners added via `.add()`. Type finalizer - no further operators can be chained.                   |
 | `.subscribe(listener)`               | subscriber                             | subscribe listener to observable                                                                                                                                                                                        |
 
