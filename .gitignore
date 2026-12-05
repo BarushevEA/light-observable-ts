@@ -76,3 +76,4 @@ tmp/
 
 # Local AI demo comparisons
 /ai_compare_demo/
+/package_with_demo.json
