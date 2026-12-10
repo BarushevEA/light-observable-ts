@@ -1,6 +1,6 @@
 # EVG Observable repository map
 
-Start with the task table, then open the relevant source and test. This map describes the source checkout at `19b90c8`. Paths are relative to the repository root.
+Start with the task table, then open the relevant source and test. Contracts below are verified against source at `d45c184` (no source changes since `19b90c8`). If you modify anything under `src/Libraries/Observables/`, re-verify the affected contract before relying on it. Paths are relative to the repository root.
 
 ## Where to start
 
@@ -28,24 +28,13 @@ next(value) → lifecycle and subscription guards → inbound filters → store 
             → SubscribeObject.send() → pause check → direct listener or pipe → listener(s)
 ```
 
-```text
-source$ ──┬── pipe().and() ──→ subscribe([target1$, target2$])
-          │                             │           │
-          │                       inbound filter   inbound filter
-          │                             │           │
-          │                         target pipe   target pipe
-          │                             │           │
-          │                         listener 1    listener 2
-          └── pipe().choice().or() ──→ listener 3
-```
-
-`getListener` adapts a function, an object with `next()`, or an array of either to a listener. A target observable receives the value through its own `next()`. See `examples/worker-routing.ts` for a runnable example.
+`getListener` adapts a function, an object with `next()`, or an array of either to a listener. A target observable receives the value through its own `next()`. Fan-out to several targets — each applying its own inbound filter and pipe — is shown in `examples/worker-routing.ts`.
 
 ## Entry points and artifacts
 
-- `src/Libraries/Observables/index.ts` exports `Observable`, `OrderedObservable`, `Collector`, two array-removal utilities, and the two subscription handle types. `Types.ts` is the internal barrel for the four domain type files.
-- `package.json` points consumers to generated CommonJS and declarations in `src/outLib/` and bundled ESM in `src/outLib-esm/index.mjs`. The checked-in ESM bundle on this source revision differs from a fresh build. Use the source entry point to verify changes to the implementation.
-- `src/browser-entry.ts` exposes the three classes on `window`. Its generated IIFE is `repo/evg_observable.js`.
+- `src/Libraries/Observables/index.ts` exports `Observable`, `OrderedObservable`, `Collector`, two array-removal utilities, and the two subscription handle types; `Types.ts` is the internal barrel for the domain type files.
+- `package.json` points consumers to generated artifacts (`src/outLib/`, `src/outLib-esm/index.mjs`) — release outputs; verify behavior against the source entry point.
+- `src/browser-entry.ts` exposes the three classes on `window`; its generated IIFE is `repo/evg_observable.js`.
 
 ## Contracts to preserve
 
@@ -54,6 +43,11 @@ source$ ──┬── pipe().and() ──→ subscribe([target1$, target2$])
 - **Nested emission and removal.** `next()` captures the array length and iterates the live `subs` array. `SubscribeObject.unsubscribe()` clears its timer and deactivates the handle immediately. `Observable.unSubscribe()` queues removal in `trash` while emission is active. `next()` decrements emission depth in `finally`, and physical removal waits for depth zero, including when an error handler throws. Setting `order` sorts the live array in place. Treat changes to ordering during delivery as a separate case to test.
 - **Bulk cleanup.** `unsubscribeAll()` cancels current debounce timers and defers array removal during emission. `destroy()` immediately blocks new emissions. It clears timers and subscriber entries immediately outside emission or on exit from the outermost emission. An already running loop can continue to visit entries until it exits.
 - **Operator control flow.** `once()` and `take(n)` deliver their final value before auto-unsubscribing. `unsubscribeBy()` stops on the triggering value before delivering it. `and()` drops a value without unsubscribing. `choice().or()` short-circuits at the first match. `debounce()` replaces its timer and resumes at the next operator. `map<K>()` returns a pipe setup rather than an observable. Sort direction methods belong to `OrderedObservable`, and its handles expose `order`.
+
+## Environment
+
+- `node` is not on `PATH` in this environment. A working Node v24.19.0 installation ships with JetBrains WebStorm 2026.3 at the repository-root-relative path `../../Library/Application Support/JetBrains/WebStorm2026.3/node/versions/24.19.0/bin/node`. The path contains a space — quote it in shell commands. Run local tools through it, for example: `NODE="../../Library/Application Support/JetBrains/WebStorm2026.3/node/versions/24.19.0/bin/node"; "$NODE" node_modules/.bin/ts-node <script.ts>`.
+- `ts-node` 10.9.2 and `@types/node` are installed locally in `node_modules/`.
 
 ## Verification commands
 
