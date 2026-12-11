@@ -4,33 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ---
 
-## Task Planning (CRITICAL)
+## Task Planning
 
-> **MUST READ** on keywords: "new task", "create plan", "implementation plan", "start task", "continue task", "task status", "what's done".
+Use the **task-planner** skill — it owns the `tmp/` epic/task layout, token-budget
+decomposition, and plan/log templates: `.claude/skills/task-planner/SKILL.md`.
 
-**Planning rules:** [.config/claude/task_planning_rules_v4.md](.config/claude/task_planning_rules_v4.md)
-
-**Active tasks:** [tmp/active_tasks.md](tmp/active_tasks.md) — read first for context.
-
-### Quick Start
-
-**New task:**
-```bash
-mkdir -p tmp/{task-name}/history
-# Create: start_here.md, implementation_plan_v1.md, history/history_v1.md
-# Update: tmp/active_tasks.md
-```
-
-**Continue task:**
-```
-1. Read tmp/active_tasks.md
-2. Open tmp/{task-name}/start_here.md
-3. Go to current plan v{N}
-4. Check history — what's done
-5. Update history after each action
-```
-
-**Approach didn't work → create new plan version v{N+1}**
+**Active tasks index:** [tmp/active_tasks.md](tmp/active_tasks.md)
 
 ---
 
