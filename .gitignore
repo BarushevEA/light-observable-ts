@@ -77,3 +77,6 @@ tmp/
 # Local AI demo comparisons
 /ai_compare_demo/
 /package_with_demo.json
+
+# macOS
+.DS_Store
