@@ -1,6 +1,6 @@
 ---
 name: release-evg-library
-description: Full release workflow — test, bump version, create publish branch, build, clean, npm publish, return to master
+description: Full release workflow — test, bump version, create publish branch, build, commit artifacts, npm publish, return to master
 ---
 
 # Release EVG Observable Library
@@ -25,6 +25,16 @@ Before anything else, verify:
 
 If any check fails — STOP and report the issue. Do not proceed.
 
+## Environment
+
+`npm` and `node` are not on PATH in this environment. Before running any npm command, export the Node bin directory shipped with WebStorm:
+
+```bash
+export PATH="/Users/Yevhen.Barushev/Library/Application Support/JetBrains/WebStorm2026.3/node/versions/24.19.0/bin:$PATH"
+```
+
+Adjust the path if the WebStorm or Node version differs.
+
 ## Release Steps
 
 ### Step 1: Run tests
@@ -48,9 +58,11 @@ Read the new version from package.json after bump.
 ### Step 3: Commit version bump to master
 
 ```bash
-git add package.json package-lock.json
+git add package.json
 git commit -m "Bump version to <new-version>"
 ```
+
+`package-lock.json` is gitignored and never tracked — do not add it.
 
 ### Step 4: Create and switch to publish branch
 
@@ -88,7 +100,7 @@ If any field is missing or incorrect — STOP and fix before publishing.
 #### 6b. Verify packed files
 
 ```bash
-npm pack --dry-run
+npm pack --dry-run --ignore-scripts
 ```
 
 Confirm:
@@ -96,7 +108,18 @@ Confirm:
 - `src/outLib-esm/index.mjs` is included (ESM)
 - No dev files are included (tests, benchmarks, .claude/, etc. should be excluded by .npmignore)
 
-### Step 7: Publish
+### Step 7: Commit build artifacts to the publish branch
+
+`npm run build` generates `src/outLib/` (CJS + types) and `src/outLib-esm/` (ESM); the `remove` script then deletes the source files (`src/Libraries/`, `test/`, and the root test/TS configs). Stage and commit all of these changes:
+
+```bash
+git add -A
+git commit -m "v<new-version>"
+```
+
+The publish branch must contain the built artifacts, not the source — this is the commit that represents the release.
+
+### Step 8: Publish
 
 ```bash
 npm publish
@@ -104,13 +127,13 @@ npm publish
 
 Wait for confirmation that publish succeeded.
 
-### Step 8: Return to master
+### Step 9: Return to master
 
 ```bash
 git checkout master
 ```
 
-### Step 9: Push both branches
+### Step 10: Push both branches
 
 Push master (contains version bump in package.json) and the new publish branch:
 
