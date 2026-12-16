@@ -1,5 +1,6 @@
 # Development and config files
 .claude/
+.clinerules/
 .claudeignore
 .config/
 .github/
@@ -38,6 +39,7 @@ repo/evg_observable.old.js
 *.log
 *.tgz
 node_modules/
+package_with_demo.json
 
 # Local AI demo comparisons
 /ai_compare_demo/
