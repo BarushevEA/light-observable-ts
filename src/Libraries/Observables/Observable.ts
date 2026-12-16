@@ -95,10 +95,10 @@ export class Observable<T> implements IObserver<T>, IStream<T>, IAddFilter<T> {
      * @return {void} This method does not return a value.
      */
     public next(value: T): void {
+        this._value = value;
+
         if (this.killed || !this.enabled || !this.subs.length) return;
         if (!!this.filters.chain.length && !this.filters.processChain(value).isOK) return;
-
-        this._value = value;
 
         try {
             this.process++;
